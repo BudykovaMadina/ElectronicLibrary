@@ -1,0 +1,137 @@
+﻿@page "/books"
+@rendermode InteractiveServer
+
+@using Microsoft.JSInterop
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+@inject ILibraryDataService DataService
+@inject IJSRuntime JS
+
+<PageTitle>Каталог книг</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1>Каталог книг</h1>
+            <p class="text-muted">Электронная библиотека</p>
+        </div>
+
+        <a href="/books/add" class="btn btn-primary">
+            + Добавить книгу
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <input class="form-control"
+                   placeholder="Поиск по названию книги..."
+                   @bind="searchText"
+                   @bind:event="oninput" />
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <p>Загрузка каталога...</p>
+    }
+    else if (!FilteredBooks.Any())
+    {
+        <div class="alert alert-info">
+            Книги не найдены. Попробуйте изменить поисковый запрос.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var book in FilteredBooks)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@book.Title</h5>
+
+                            <p class="text-muted">
+                                @string.Join(", ",
+                                book.BookAuthors.Select(ba =>
+                                ba.Author?.FirstName + " " +
+                                ba.Author?.LastName))
+                    </p>
+
+                    <p>
+                        <strong>Жанр:</strong>
+                        @(book.Genre?.Name ?? "Не указан")
+                    </p>
+
+                    <p>
+                        <strong>Год:</strong> @book.Year
+                    </p>
+
+                    <p>
+                        <strong>Экземпляры:</strong>
+                        @book.Copies.Count
+                    </p>
+
+                    <p>
+                        <strong>Доступно:</strong>
+                        @book.Copies.Count(c => c.IsAvailable)
+                    </p>
+
+                    <div class="d-flex gap-2">
+                        <a href="/books/edit/@book.Id"
+                           class="btn btn-outline-primary btn-sm">
+                            Редактировать
+                        </a>
+
+                        <button class="btn btn-outline-danger btn-sm"
+                                @onclick="() => DeleteBook(book.Id)">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+                }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Book> books = new();
+    private string searchText = string.Empty;
+    private bool isLoading = true;
+
+    private IEnumerable<Book> FilteredBooks =>
+        books.Where(book =>
+            book.Title.Contains(
+                searchText,
+                StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        books = await DataService.GetBooksAsync();
+        isLoading = false;
+    }
+
+    private async Task DeleteBook(int id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Вы действительно хотите удалить эту книгу?");
+
+        if (!confirmed)
+            return;
+
+        if (!await DataService.CanDeleteBookAsync(id))
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Нельзя удалить книгу: с ней связаны выдачи, бронирования или избранное.");
+
+            return;
+        }
+
+        await DataService.DeleteBookAsync(id);
+
+        books = await DataService.GetBooksAsync();
+    }
+}

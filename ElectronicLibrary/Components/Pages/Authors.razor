@@ -1,0 +1,107 @@
+﻿@page "/authors"
+@rendermode InteractiveServer
+
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+@inject ILibraryDataService DataService
+
+<PageTitle>Авторы</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Авторы</h1>
+            <p class="text-muted">Список авторов библиотеки</p>
+        </div>
+
+        <a href="/authors/add" class="btn btn-primary">
+            + Добавить автора
+        </a>
+    </div>
+
+    @if (isLoading)
+    {
+        <p>Загрузка...</p>
+    }
+    else if (!authors.Any())
+    {
+        <div class="alert alert-info">
+            Авторы пока не добавлены.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var author in authors)
+            {
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                @author.FirstName @author.LastName
+                            </h5>
+
+                            <p class="text-muted">
+                                @(string.IsNullOrWhiteSpace(author.Biography)
+                                                        ? "Биография не указана"
+                                                        : author.Biography)
+                    </p>
+
+                            <p>
+                                <strong>Книг:</strong>
+                                @author.BookAuthors.Count
+                            </p>
+                            <div class="d-flex gap-2">
+                                <a href="/authors/edit/@author.Id"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Редактировать
+                                </a>
+
+                                <button class="btn btn-outline-danger btn-sm"
+                                        @onclick="() => DeleteAuthor(author.Id)">
+                                    Удалить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Author> authors = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        authors = await DataService.GetAuthorsAsync();
+        isLoading = false;
+    }
+    private async Task DeleteAuthor(int id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Вы действительно хотите удалить этого автора?");
+
+        if (!confirmed)
+            return;
+
+        if (!await DataService.CanDeleteAuthorAsync(id))
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Нельзя удалить автора, у которого есть книги.");
+
+            return;
+        }
+
+        await DataService.DeleteAuthorAsync(id);
+
+        authors = await DataService.GetAuthorsAsync();
+    }
+}

@@ -1,0 +1,121 @@
+﻿@page "/authors/edit/{Id:int}"
+@rendermode InteractiveServer
+
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+@using System.ComponentModel.DataAnnotations
+
+@inject ILibraryDataService DataService
+@inject NavigationManager Navigation
+
+<PageTitle>Редактирование автора</PageTitle>
+
+<div class="container mt-4">
+    <h1>Редактирование автора</h1>
+
+    @if (isLoading)
+    {
+        <p>Загрузка данных...</p>
+    }
+    else if (author == null)
+    {
+        <div class="alert alert-danger">
+            Автор не найден.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <EditForm Model="form" OnValidSubmit="SaveAuthor">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label">Имя</label>
+                        <InputText class="form-control"
+                                   @bind-Value="form.FirstName" />
+                        <ValidationMessage For="@(() => form.FirstName)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Фамилия</label>
+                        <InputText class="form-control"
+                                   @bind-Value="form.LastName" />
+                        <ValidationMessage For="@(() => form.LastName)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Биография</label>
+                        <InputTextArea class="form-control"
+                                       @bind-Value="form.Biography" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Сохранить изменения
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary ms-2"
+                            @onclick="GoBack">
+                        Назад
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Author? author;
+    private bool isLoading = true;
+
+    private AuthorForm form = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        author = await DataService.GetAuthorByIdAsync(Id);
+
+        if (author != null)
+        {
+            form.FirstName = author.FirstName;
+            form.LastName = author.LastName;
+            form.Biography = author.Biography;
+        }
+
+        isLoading = false;
+    }
+
+    private async Task SaveAuthor()
+    {
+        if (author == null)
+            return;
+
+        author.FirstName = form.FirstName;
+        author.LastName = form.LastName;
+        author.Biography = form.Biography;
+
+        await DataService.SaveAuthorAsync(author);
+
+        Navigation.NavigateTo("/authors");
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/authors");
+    }
+
+    public class AuthorForm
+    {
+        [Required(ErrorMessage = "Введите имя автора")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Введите фамилию автора")]
+        public string LastName { get; set; } = string.Empty;
+
+        public string Biography { get; set; } = string.Empty;
+    }
+}

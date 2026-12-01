@@ -1,0 +1,172 @@
+﻿@page "/books/edit/{Id:int}"
+@rendermode InteractiveServer
+
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+@using System.ComponentModel.DataAnnotations
+
+@inject ILibraryDataService DataService
+@inject NavigationManager Navigation
+
+<PageTitle>Редактирование книги</PageTitle>
+
+<div class="container mt-4">
+    <h1>Редактирование книги</h1>
+    <p class="text-muted">Изменение информации о книге</p>
+
+    @if (isLoading)
+    {
+        <p>Загрузка данных...</p>
+    }
+    else if (book == null)
+    {
+        <div class="alert alert-danger">
+            Книга не найдена.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <EditForm Model="form" OnValidSubmit="SaveBook">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label">Название книги</label>
+                        <InputText class="form-control"
+                                   @bind-Value="form.Title" />
+                        <ValidationMessage For="@(() => form.Title)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Автор</label>
+                        <InputSelect class="form-select"
+                                     @bind-Value="form.AuthorId">
+                            <option value="0">Выберите автора</option>
+                            @foreach (var author in authors)
+                            {
+                                <option value="@author.Id">
+                                    @author.FirstName @author.LastName
+                                </option>
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Жанр</label>
+                        <InputSelect class="form-select"
+                                     @bind-Value="form.GenreId">
+                            <option value="0">Выберите жанр</option>
+                            @foreach (var genre in genres)
+                            {
+                                <option value="@genre.Id">
+                                    @genre.Name
+                                </option>
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Год издания</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="form.Year" />
+                        <ValidationMessage For="@(() => form.Year)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <InputTextArea class="form-control"
+                                       @bind-Value="form.Description" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Сохранить изменения
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary ms-2"
+                            @onclick="GoBack">
+                        Назад
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Book? book;
+    private List<Author> authors = new();
+    private List<Genre> genres = new();
+    private bool isLoading = true;
+
+    private BookForm form = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        book = await DataService.GetBookByIdAsync(Id);
+
+        authors = await DataService.GetAuthorsAsync();
+        genres = await DataService.GetGenresAsync();
+
+        if (book != null)
+        {
+            form.Title = book.Title;
+            form.Year = book.Year;
+            form.Description = book.Description;
+            form.GenreId = book.GenreId;
+
+            form.AuthorId = book.BookAuthors
+                .Select(ba => ba.AuthorId)
+                .FirstOrDefault();
+        }
+
+        isLoading = false;
+    }
+
+    private async Task SaveBook()
+    {
+        if (book == null || form.AuthorId == 0 || form.GenreId == 0)
+            return;
+
+        book.Title = form.Title;
+        book.Year = form.Year;
+        book.Description = form.Description;
+        book.GenreId = form.GenreId;
+
+        book.BookAuthors.Clear();
+
+        book.BookAuthors.Add(new BookAuthor
+        {
+            BookId = book.Id,
+            AuthorId = form.AuthorId
+        });
+
+        await DataService.SaveBookAsync(book);
+
+        Navigation.NavigateTo("/books");
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/books");
+    }
+
+    public class BookForm
+    {
+        [Required(ErrorMessage = "Введите название книги")]
+        public string Title { get; set; } = string.Empty;
+
+        [Range(1, 9999, ErrorMessage = "Укажите корректный год")]
+        public int Year { get; set; }
+
+        public string Description { get; set; } = string.Empty;
+
+        public int AuthorId { get; set; }
+        public int GenreId { get; set; }
+    }
+}
