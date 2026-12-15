@@ -1,0 +1,229 @@
+﻿
+.debts-page {
+    padding: 28px 32px;
+    max-width: 1500px;
+    margin: 0 auto;
+    color: #26384A;
+}
+
+.debts-heading {
+    margin-bottom: 30px;
+}
+
+    .debts-heading h1 {
+        font-size: 30px;
+        font-weight: 700;
+        margin: 6px 0;
+        color: #26384A;
+    }
+
+    .debts-heading p,
+    .debts-section-heading p {
+        color: #8493A2;
+        margin: 0;
+    }
+
+.page-eyebrow {
+    color: #729BB8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+/* Сводная карточка */
+
+.debts-summary {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 24px;
+    margin-bottom: 35px;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(40, 65, 85, 0.04);
+}
+
+.debts-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: #FFF0E8;
+    color: #D58A59;
+    font-size: 25px;
+}
+
+.debts-summary > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.debts-summary span {
+    color: #8293A2;
+    font-size: 13px;
+}
+
+.debts-summary strong {
+    color: #C66F4D;
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.debts-summary small {
+    color: #9BA8B2;
+    font-size: 12px;
+}
+
+/* Таблица */
+
+.debts-section-heading {
+    margin-bottom: 18px;
+}
+
+    .debts-section-heading h2 {
+        margin: 0 0 6px;
+        font-size: 21px;
+        font-weight: 700;
+        color: #30485B;
+    }
+
+.debts-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(40, 65, 85, 0.04);
+}
+
+.debts-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+    .debts-table thead {
+        background: #F3F7FA;
+    }
+
+    .debts-table th {
+        padding: 15px 16px;
+        color: #637C8F;
+        font-size: 12px;
+        font-weight: 650;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid #E8EEF2;
+    }
+
+    .debts-table td {
+        padding: 15px 16px;
+        color: #657B8B;
+        border-bottom: 1px solid #EDF1F4;
+        vertical-align: middle;
+    }
+
+    .debts-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .debts-table tbody tr:hover {
+        background: #FFFBF9;
+    }
+
+.debt-reader {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #40586A;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.debt-reader-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #EAF3F8;
+    color: #477FA5;
+}
+
+.debt-email {
+    overflow-wrap: anywhere;
+}
+
+.debt-book {
+    color: #40586A !important;
+    font-weight: 550;
+}
+
+.debt-date {
+    color: #C66F4D !important;
+    font-weight: 600;
+}
+
+.overdue-days {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #FCECEC;
+    color: #C65B5B;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Пустое состояние */
+
+.debts-empty {
+    padding: 60px 20px;
+    text-align: center;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 14px;
+    color: #8493A2;
+}
+
+.success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: #E9F6EE;
+    color: #43835B;
+    font-size: 27px;
+}
+
+.debts-empty h3 {
+    margin-bottom: 8px;
+    color: #405B70;
+}
+
+.debts-empty p {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .debts-page {
+        padding: 20px 14px;
+    }
+
+    .debts-summary {
+        padding: 18px;
+    }
+}

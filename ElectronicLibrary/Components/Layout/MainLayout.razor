@@ -1,23 +1,31 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
+<div class="app-layout">
+    <aside class="sidebar">
         <NavMenu />
-    </div>
+    </aside>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <span class="topbar-label">ELECTRONIC LIBRARY</span>
+                <h5 class="mb-0">Система управления библиотекой</h5>
+            </div>
 
-        <article class="content px-4">
+            <div class="topbar-status">
+                <span class="status-dot"></span>
+                Система активна
+            </div>
+        </header>
+
+        <section class="content-area">
             @Body
-        </article>
+        </section>
     </main>
 </div>
 
 <div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="" class="reload">Reload</a>
+    Произошла ошибка.
+    <a href="" class="reload">Перезагрузить</a>
     <a class="dismiss">🗙</a>
 </div>

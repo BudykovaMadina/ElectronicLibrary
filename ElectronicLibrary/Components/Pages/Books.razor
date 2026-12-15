@@ -1,5 +1,7 @@
-﻿@page "/books"
+﻿@page "/"
+@page "/books"
 @rendermode InteractiveServer
+
 
 @using Microsoft.JSInterop
 @using ElectronicLibrary.Models
@@ -9,85 +11,140 @@
 
 <PageTitle>Каталог книг</PageTitle>
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="books-page">
+
+    <div class="books-heading">
         <div>
+            <span class="page-eyebrow">КОЛЛЕКЦИЯ БИБЛИОТЕКИ</span>
             <h1>Каталог книг</h1>
-            <p class="text-muted">Электронная библиотека</p>
+            <p>Управление книжным фондом и избранными книгами</p>
         </div>
 
-        <a href="/books/add" class="btn btn-primary">
-            + Добавить книгу
-        </a>
+        <div class="d-flex gap-2">
+            
+
+            <a href="/books/add" class="add-book-btn">
+                <i class="bi bi-plus-lg"></i>
+                Добавить книгу
+            </a>
+        </div>
     </div>
 
-    <div class="row mb-4">
-        <div class="col-md-8">
-            <input class="form-control"
-                   placeholder="Поиск по названию книги..."
+    <div class="catalog-toolbar">
+        <div class="search-wrapper">
+            <i class="bi bi-search"></i>
+            <input class="search-input"
+                   placeholder="Поиск по названию, автору или жанру..."
                    @bind="searchText"
                    @bind:event="oninput" />
         </div>
+
+        <div class="reader-select-wrapper">
+            <i class="bi bi-person"></i>
+            <select class="reader-select"
+                    @bind="selectedUserId"
+                    @bind:after="LoadFavorites">
+                <option value="0">Читатель для избранного</option>
+                @foreach (var reader in readers)
+                {
+                    <option value="@reader.Id">
+                        @reader.LastName @reader.FirstName
+                    </option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="catalog-info">
+        <span>Книги в каталоге: <strong>@FilteredBooks.Count()</strong></span>
+        @if (selectedUserId == 0)
+        {
+            <span class="favorite-hint">
+                <i class="bi bi-info-circle"></i>
+                Выберите читателя, чтобы добавлять книги в избранное
+            </span>
+        }
     </div>
 
     @if (isLoading)
     {
-        <p>Загрузка каталога...</p>
+        <div class="catalog-message">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p>Загружаем каталог...</p>
+        </div>
     }
     else if (!FilteredBooks.Any())
     {
-        <div class="alert alert-info">
-            Книги не найдены. Попробуйте изменить поисковый запрос.
+        <div class="empty-catalog">
+            <i class="bi bi-book"></i>
+            <h4>Книги не найдены</h4>
+            <p>Попробуйте изменить поисковый запрос.</p>
         </div>
     }
     else
     {
-        <div class="row">
+        <div class="books-grid">
             @foreach (var book in FilteredBooks)
             {
-                <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">@book.Title</h5>
+                var isFavorite = favorites.Any(f => f.BookId == book.Id);
 
-                            <p class="text-muted">
-                                @string.Join(", ",
-                                book.BookAuthors.Select(ba =>
-                                ba.Author?.FirstName + " " +
-                                ba.Author?.LastName))
-                    </p>
+                <div class="book-card">
+                    <div class="book-card-top">
+                        <div class="book-icon">
+                            <i class="bi bi-book-half"></i>
+                        </div>
 
-                    <p>
-                        <strong>Жанр:</strong>
-                        @(book.Genre?.Name ?? "Не указан")
-                    </p>
-
-                    <p>
-                        <strong>Год:</strong> @book.Year
-                    </p>
-
-                    <p>
-                        <strong>Экземпляры:</strong>
-                        @book.Copies.Count
-                    </p>
-
-                    <p>
-                        <strong>Доступно:</strong>
-                        @book.Copies.Count(c => c.IsAvailable)
-                    </p>
-
-                    <div class="d-flex gap-2">
-                        <a href="/books/edit/@book.Id"
-                           class="btn btn-outline-primary btn-sm">
-                            Редактировать
-                        </a>
-
-                        <button class="btn btn-outline-danger btn-sm"
-                                @onclick="() => DeleteBook(book.Id)">
-                            Удалить
-                        </button>
+                        <span class="book-year">@book.Year</span>
                     </div>
+
+                    <div class="book-card-content">
+                        <h3>@book.Title</h3>
+
+                        <p class="book-author">
+                            <i class="bi bi-person"></i>
+                            @string.Join(", ",
+                            book.BookAuthors.Select(ba =>
+                            ba.Author?.FirstName + " " +
+                            ba.Author?.LastName))
+                </p>
+
+                <div class="book-genre">
+                    @(book.Genre?.Name ?? "Жанр не указан")
                 </div>
+            </div>
+
+            <div class="book-stats">
+                <div>
+                    <span>Всего экземпляров</span>
+                    <strong>@book.Copies.Count</strong>
+                </div>
+                <div>
+                    <span>Доступно</span>
+                    <strong class="available-count">
+                        @book.Copies.Count(c => c.IsAvailable)
+                    </strong>
+                </div>
+            </div>
+
+            <div class="book-actions">
+                <a href="/books/edit/@book.Id"
+                   class="edit-book-btn">
+                    <i class="bi bi-pencil"></i>
+                    Изменить
+                </a>
+
+                <button class="delete-book-btn"
+                        title="Удалить книгу"
+                        @onclick="() => DeleteBook(book.Id)">
+                    <i class="bi bi-trash"></i>
+                </button>
+
+                <button class="favorite-book-btn @(isFavorite ? "is-favorite" : "")"
+                        disabled="@(selectedUserId == 0 || isFavorite)"
+                        title="Добавить в избранное"
+                        @onclick="() => AddToFavorites(book.Id)">
+                    <i class="bi bi-heart-fill"></i>
+                </button>
             </div>
         </div>
                 }
@@ -97,19 +154,58 @@
 
 @code {
     private List<Book> books = new();
+    private List<User> readers = new();
+    private List<Favourite> favorites = new();
+
     private string searchText = string.Empty;
     private bool isLoading = true;
+    private int selectedUserId;
 
     private IEnumerable<Book> FilteredBooks =>
         books.Where(book =>
             book.Title.Contains(
                 searchText,
-                StringComparison.OrdinalIgnoreCase));
+                StringComparison.OrdinalIgnoreCase)
+
+            || book.BookAuthors.Any(ba =>
+                ((ba.Author?.FirstName ?? "") + " " +
+                 (ba.Author?.LastName ?? ""))
+                .Contains(searchText, StringComparison.OrdinalIgnoreCase))
+
+            || (book.Genre?.Name ?? "")
+                .Contains(searchText, StringComparison.OrdinalIgnoreCase)
+        );
 
     protected override async Task OnInitializedAsync()
     {
         books = await DataService.GetBooksAsync();
+        readers = await DataService.GetUsersAsync();
+
         isLoading = false;
+    }
+
+    private async Task LoadFavorites()
+    {
+        if (selectedUserId == 0)
+        {
+            favorites.Clear();
+            return;
+        }
+
+        favorites = await DataService.GetFavoritesAsync(selectedUserId);
+    }
+
+    private async Task AddToFavorites(int bookId)
+    {
+        if (selectedUserId == 0)
+            return;
+
+        if (favorites.Any(f => f.BookId == bookId))
+            return;
+
+        await DataService.AddFavoriteAsync(selectedUserId, bookId);
+
+        await LoadFavorites();
     }
 
     private async Task DeleteBook(int id)
@@ -134,4 +230,5 @@
 
         books = await DataService.GetBooksAsync();
     }
+    
 }

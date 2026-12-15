@@ -1,0 +1,216 @@
+﻿
+.book-form-page {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 28px 20px 50px;
+}
+
+.form-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.page-eyebrow {
+    display: block;
+    color: #6995b8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.form-heading h1 {
+    color: #263d55;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+.form-heading p {
+    color: #8493a3;
+    margin: 0;
+    font-size: 14px;
+}
+
+.form-heading-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    background: #e8f2fa;
+    color: #5685ad;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+}
+
+.book-form-card {
+    background: white;
+    border: 1px solid #e8edf2;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 5px 20px rgba(39, 61, 83, 0.04);
+}
+
+.form-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #edf0f3;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+    .form-card-heading h2 {
+        color: #2b4057;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .form-card-heading p {
+        color: #8b98a6;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .form-card-heading > i {
+        color: #8aacc9;
+        font-size: 25px;
+    }
+
+.form-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 20px;
+}
+
+.form-field {
+    min-width: 0;
+}
+
+    .form-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-field label {
+        display: block;
+        color: #40546a;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-field .form-control,
+    .form-field .form-select {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid #dfe6ed;
+        border-radius: 9px;
+        color: #34495e;
+        background-color: #fbfcfd;
+        font-size: 14px;
+        padding: 10px 13px;
+        box-shadow: none;
+    }
+
+        .form-field .form-control:focus,
+        .form-field .form-select:focus {
+            border-color: #80a9cb;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(105, 149, 184, 0.12);
+        }
+
+.description-input {
+    min-height: 115px !important;
+    resize: vertical;
+}
+
+.form-field ::deep .validation-message {
+    display: block;
+    color: #c65e68;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    border-top: 1px solid #edf0f3;
+    margin-top: 28px;
+    padding-top: 22px;
+}
+
+.save-book-btn,
+.cancel-book-btn {
+    min-height: 43px;
+    border-radius: 9px;
+    padding: 0 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.save-book-btn {
+    background: #527fa6;
+    border: 1px solid #527fa6;
+    color: white;
+}
+
+    .save-book-btn:hover {
+        background: #416c92;
+    }
+
+.cancel-book-btn {
+    background: #f1f4f7;
+    border: 1px solid #e2e8ee;
+    color: #526579;
+}
+
+    .cancel-book-btn:hover {
+        background: #e6ebf0;
+    }
+
+.form-loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: #8292a2;
+}
+
+    .form-loading .spinner-border {
+        color: #6c94b6;
+    }
+
+@media (max-width: 600px) {
+    .book-form-page {
+        padding: 20px 12px 35px;
+    }
+
+    .book-form-card {
+        padding: 20px 16px;
+    }
+
+    .form-fields {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .form-field.full-width {
+        grid-column: auto;
+    }
+
+    .form-heading h1 {
+        font-size: 23px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+        .form-actions button {
+            width: 100%;
+        }
+}

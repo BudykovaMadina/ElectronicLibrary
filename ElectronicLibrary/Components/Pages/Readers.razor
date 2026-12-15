@@ -1,0 +1,138 @@
+﻿@page "/readers"
+@rendermode InteractiveServer
+
+@using Microsoft.JSInterop
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+
+@inject IJSRuntime JS
+@inject ILibraryDataService DataService
+
+<PageTitle>Читатели</PageTitle>
+
+<div class="readers-page">
+
+    <div class="readers-heading">
+        <div>
+            <div class="page-eyebrow">ВАША КОЛЛЕКЦИЯ</div>
+            <h1>Читатели</h1>
+            <p>Зарегистрированные читатели библиотеки</p>
+        </div>
+
+        <a href="/readers/add" class="add-reader-btn">
+            <i class="bi bi-plus-lg"></i>
+            Добавить читателя
+        </a>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="readers-message">
+            <i class="bi bi-hourglass-split"></i>
+            <p>Загрузка данных...</p>
+        </div>
+    }
+    else if (!readers.Any())
+    {
+        <div class="readers-empty">
+            <i class="bi bi-people"></i>
+            <h3>Пока нет читателей</h3>
+            <p>Добавьте первого читателя в библиотеку.</p>
+            <a href="/readers/add" class="add-reader-btn">
+                <i class="bi bi-plus-lg"></i>
+                Добавить читателя
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="readers-info">
+            <span>
+                <i class="bi bi-people"></i>
+                Всего читателей: <strong>@readers.Count</strong>
+            </span>
+        </div>
+
+        <div class="readers-grid">
+            @foreach (var reader in readers)
+            {
+                <div class="reader-card">
+                    <div class="reader-card-top">
+                        <div class="reader-avatar">
+                            <i class="bi bi-person"></i>
+                        </div>
+
+                        <span class="reader-id">
+                            № @reader.Id
+                        </span>
+                    </div>
+
+                    <div class="reader-card-content">
+                        <h3>@reader.FirstName @reader.LastName</h3>
+
+                        <div class="reader-detail">
+                            <i class="bi bi-envelope"></i>
+                            <span>@reader.Email</span>
+                        </div>
+
+                        <div class="reader-detail">
+                            <i class="bi bi-calendar3"></i>
+                            <span>
+                                Регистрация:
+                                @reader.RegistrationDate.ToString("dd.MM.yyyy")
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="reader-actions">
+                        <a href="/readers/edit/@reader.Id"
+                           class="edit-reader-btn">
+                            <i class="bi bi-pencil"></i>
+                            Редактировать
+                        </a>
+
+                        <button class="delete-reader-btn"
+                                title="Удалить читателя"
+                                @onclick="() => DeleteReader(reader.Id)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<User> readers = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        readers = await DataService.GetUsersAsync();
+        isLoading = false;
+    }
+
+    private async Task DeleteReader(int id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Вы действительно хотите удалить этого читателя?");
+
+        if (!confirmed)
+            return;
+
+        if (!await DataService.CanDeleteUserAsync(id))
+        {
+            await JS.InvokeVoidAsync(
+                "alert",
+                "Нельзя удалить читателя: у него есть связанные выдачи, бронирования или избранное.");
+
+            return;
+        }
+
+        await DataService.DeleteUserAsync(id);
+
+        readers = await DataService.GetUsersAsync();
+    }
+}

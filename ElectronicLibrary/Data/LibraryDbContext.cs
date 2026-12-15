@@ -18,7 +18,7 @@ public class LibraryDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Loan> Loans => Set<Loan>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
-    public DbSet<Favourite> Favorites => Set<Favourite>();
+    public DbSet<Favourite> Favourites => Set<Favourite>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

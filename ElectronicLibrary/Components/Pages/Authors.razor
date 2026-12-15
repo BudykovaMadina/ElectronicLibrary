@@ -5,67 +5,89 @@
 @using ElectronicLibrary.Data.Interfaces
 @using Microsoft.JSInterop
 @inject IJSRuntime JS
-
 @inject ILibraryDataService DataService
 
 <PageTitle>Авторы</PageTitle>
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="authors-page">
+
+    <div class="authors-heading">
         <div>
+            <div class="page-eyebrow">ВАША КОЛЛЕКЦИЯ</div>
             <h1>Авторы</h1>
-            <p class="text-muted">Список авторов библиотеки</p>
+            <p>Писатели и создатели книг вашей библиотеки</p>
         </div>
 
-        <a href="/authors/add" class="btn btn-primary">
-            + Добавить автора
+        <a href="/authors/add" class="add-author-btn">
+            <i class="bi bi-plus-lg"></i>
+            Добавить автора
         </a>
     </div>
 
     @if (isLoading)
     {
-        <p>Загрузка...</p>
+        <div class="authors-message">
+            <i class="bi bi-hourglass-split"></i>
+            <p>Загрузка авторов...</p>
+        </div>
     }
     else if (!authors.Any())
     {
-        <div class="alert alert-info">
-            Авторы пока не добавлены.
+        <div class="authors-empty">
+            <i class="bi bi-person-lines-fill"></i>
+            <h3>Пока нет авторов</h3>
+            <p>Добавьте первого автора в свою библиотеку.</p>
+            <a href="/authors/add" class="add-author-btn">
+                <i class="bi bi-plus-lg"></i>
+                Добавить автора
+            </a>
         </div>
     }
     else
     {
-        <div class="row">
+        <div class="authors-info">
+            <span>
+                <i class="bi bi-people"></i>
+                Всего авторов: <strong>@authors.Count</strong>
+            </span>
+        </div>
+
+        <div class="authors-grid">
             @foreach (var author in authors)
             {
-                <div class="col-md-6 col-lg-4 mb-3">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                @author.FirstName @author.LastName
-                            </h5>
-
-                            <p class="text-muted">
-                                @(string.IsNullOrWhiteSpace(author.Biography)
-                                                        ? "Биография не указана"
-                                                        : author.Biography)
-                    </p>
-
-                            <p>
-                                <strong>Книг:</strong>
-                                @author.BookAuthors.Count
-                            </p>
-                            <div class="d-flex gap-2">
-                                <a href="/authors/edit/@author.Id"
-                                   class="btn btn-outline-primary btn-sm">
-                                    Редактировать
-                                </a>
-
-                                <button class="btn btn-outline-danger btn-sm"
-                                        @onclick="() => DeleteAuthor(author.Id)">
-                                    Удалить
-                                </button>
-                            </div>
+                <div class="author-card">
+                    <div class="author-card-top">
+                        <div class="author-avatar">
+                            <i class="bi bi-person"></i>
                         </div>
+                        <span class="author-book-count">
+                            <i class="bi bi-book"></i>
+                            @author.BookAuthors.Count
+                        </span>
+                    </div>
+
+                    <div class="author-card-content">
+                        <h3>@author.FirstName @author.LastName</h3>
+
+                        <p class="author-biography">
+                            @(string.IsNullOrWhiteSpace(author.Biography)
+                                                ? "Биография не указана"
+                                                : author.Biography)
+                </p>
+            </div>
+
+                    <div class="author-actions">
+                        <a href="/authors/edit/@author.Id"
+                           class="edit-author-btn">
+                            <i class="bi bi-pencil"></i>
+                            Редактировать
+                        </a>
+
+                        <button class="delete-author-btn"
+                                title="Удалить автора"
+                                @onclick="() => DeleteAuthor(author.Id)">
+                            <i class="bi bi-trash"></i>
+                        </button>
                     </div>
                 </div>
                 }
@@ -82,6 +104,7 @@
         authors = await DataService.GetAuthorsAsync();
         isLoading = false;
     }
+
     private async Task DeleteAuthor(int id)
     {
         var confirmed = await JS.InvokeAsync<bool>(

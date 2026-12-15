@@ -1,96 +1,155 @@
-.page {
-    position: relative;
+
+/* ===== Œ—ÕŒ¬Õ¿ﬂ —“–” “”–¿ ===== */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #F5F7FA;
+}
+
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    min-height: 100vh;
+    background: #243B5A;
+    color: #FFFFFF;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
 }
 
-main {
-    flex: 1;
-}
+/* ===== ¬≈–’Õﬂﬂ œ¿Õ≈À‹ ===== */
 
-.sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
-}
-
-.top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
+.topbar {
+    height: 82px;
+    min-height: 82px;
+    padding: 0 36px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E8EDF3;
     display: flex;
     align-items: center;
+    justify-content: space-between;
 }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
-
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-    }
-
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-@media (max-width: 640.98px) {
-    .top-row {
-        justify-content: space-between;
-    }
-
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        margin-left: 0;
-    }
+.topbar-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #8A9AAF;
+    margin-bottom: 5px;
 }
 
-@media (min-width: 641px) {
-    .page {
-        flex-direction: row;
-    }
-
-    .sidebar {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
-    }
-
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
-
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
-    }
-
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
-    }
+.topbar h5 {
+    color: #243B5A;
+    font-size: 17px;
+    font-weight: 600;
 }
+
+.topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #64748B;
+    font-size: 13px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #35B779;
+}
+
+/* ===== Œ—ÕŒ¬Õ¿ﬂ Œ¡À¿—“‹ ===== */
+
+.content-area {
+    padding: 32px 36px;
+    flex: 1;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* ===== ”¬≈ƒŒÃÀ≈Õ»≈ BLAZOR ===== */
 
 #blazor-error-ui {
-    background: lightyellow;
+    background: #FFF4E5;
+    color: #8A4B08;
     bottom: 0;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
     display: none;
     left: 0;
-    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    padding: 14px 20px;
     position: fixed;
     width: 100%;
     z-index: 1000;
 }
 
+    #blazor-error-ui .reload {
+        color: #243B5A;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+
     #blazor-error-ui .dismiss {
         cursor: pointer;
         position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
+        right: 16px;
+        top: 12px;
     }
+
+/* ===== ¿ƒ¿œ“»¬ÕŒ—“‹ ===== */
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .content-area {
+        padding: 24px;
+    }
+
+    .topbar {
+        padding: 0 24px;
+    }
+}
+
+@media (max-width: 640px) {
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        position: relative;
+    }
+
+    .topbar {
+        height: auto;
+        min-height: 70px;
+        padding: 14px 18px;
+    }
+
+        .topbar h5 {
+            font-size: 14px;
+        }
+
+    .topbar-status {
+        display: none;
+    }
+
+    .content-area {
+        padding: 20px 14px;
+    }
+}

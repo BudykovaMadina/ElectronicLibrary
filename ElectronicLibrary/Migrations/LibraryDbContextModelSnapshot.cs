@@ -143,7 +143,7 @@ namespace ElectronicLibrary.Migrations
                     b.HasIndex("UserId", "BookId")
                         .IsUnique();
 
-                    b.ToTable("Favorites");
+                    b.ToTable("Favourites");
                 });
 
             modelBuilder.Entity("ElectronicLibrary.Models.Genre", b =>

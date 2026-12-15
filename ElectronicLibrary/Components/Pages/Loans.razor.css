@@ -1,0 +1,345 @@
+﻿
+.loans-page {
+    padding: 28px 32px;
+    max-width: 1500px;
+    margin: 0 auto;
+    color: #26384A;
+}
+
+.loans-heading {
+    margin-bottom: 30px;
+}
+
+    .loans-heading h1 {
+        font-size: 30px;
+        font-weight: 700;
+        margin: 6px 0;
+        color: #26384A;
+    }
+
+    .loans-heading p,
+    .history-heading p {
+        color: #8493A2;
+        margin: 0;
+    }
+
+.page-eyebrow {
+    color: #729BB8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+/* Форма выдачи */
+
+.issue-panel {
+    padding: 25px;
+    margin-bottom: 38px;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(40, 65, 85, 0.04);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.panel-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #EAF3F8;
+    color: #477FA5;
+    font-size: 22px;
+}
+
+.panel-heading h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+    font-weight: 650;
+    color: #30485B;
+}
+
+.panel-heading p {
+    margin: 0;
+    color: #8A99A6;
+    font-size: 13px;
+}
+
+.issue-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .form-field label {
+        color: #536B7D;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-field .form-select,
+    .form-field .form-control {
+        min-height: 43px;
+        border: 1px solid #DCE5EB;
+        border-radius: 8px;
+        color: #40586A;
+        font-size: 14px;
+        box-shadow: none;
+    }
+
+        .form-field .form-select:focus,
+        .form-field .form-control:focus {
+            border-color: #8BB3CC;
+            box-shadow: 0 0 0 3px rgba(71, 127, 165, 0.1);
+        }
+
+.field-hint {
+    color: #B27B62;
+    font-size: 12px;
+}
+
+.issue-submit {
+    display: flex;
+    align-items: flex-end;
+}
+
+.issue-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 43px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #477FA5;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .issue-btn:hover:not(:disabled) {
+        background: #356987;
+        transform: translateY(-1px);
+    }
+
+    .issue-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* История выдач */
+
+.history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+    .history-heading h2 {
+        margin: 0 0 6px;
+        font-size: 21px;
+        font-weight: 700;
+        color: #30485B;
+    }
+
+.history-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #F0F5F8;
+    color: #64849A;
+    font-size: 13px;
+}
+
+.loans-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(40, 65, 85, 0.04);
+}
+
+.loans-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+    .loans-table thead {
+        background: #F3F7FA;
+    }
+
+    .loans-table th {
+        padding: 15px 16px;
+        color: #637C8F;
+        font-size: 12px;
+        font-weight: 650;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid #E8EEF2;
+    }
+
+    .loans-table td {
+        padding: 15px 16px;
+        color: #657B8B;
+        border-bottom: 1px solid #EDF1F4;
+        vertical-align: middle;
+    }
+
+    .loans-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .loans-table tbody tr:hover {
+        background: #FAFCFD;
+    }
+
+.loan-reader {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #40586A;
+    font-weight: 500;
+}
+
+.reader-small-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #EAF3F8;
+    color: #477FA5;
+}
+
+.loan-book {
+    color: #40586A !important;
+    font-weight: 550;
+}
+
+.loan-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .loan-status.returned {
+        background: #E9F6EE;
+        color: #43835B;
+    }
+
+    .loan-status.overdue {
+        background: #FCECEC;
+        color: #C65B5B;
+    }
+
+    .loan-status.active {
+        background: #EAF3FA;
+        color: #477FA5;
+    }
+
+.return-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1px solid #CBE5D3;
+    border-radius: 7px;
+    background: #EFF8F1;
+    color: #43835B;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .return-btn:hover {
+        background: #DFF0E4;
+    }
+
+.no-action {
+    color: #B2BEC7;
+}
+
+.loans-empty {
+    padding: 60px 20px;
+    text-align: center;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 14px;
+    color: #8493A2;
+}
+
+    .loans-empty > i {
+        font-size: 42px;
+        color: #8BAFC5;
+    }
+
+    .loans-empty h3 {
+        margin: 15px 0 8px;
+        color: #405B70;
+    }
+
+    .loans-empty p {
+        margin: 0;
+    }
+
+@media (max-width: 700px) {
+    .loans-page {
+        padding: 20px 14px;
+    }
+
+    .issue-panel {
+        padding: 18px;
+    }
+
+    .issue-form {
+        grid-template-columns: 1fr;
+    }
+
+    .issue-submit {
+        align-items: stretch;
+    }
+
+    .issue-btn {
+        width: 100%;
+    }
+
+    .history-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,231 @@
+﻿@page "/loans"
+@rendermode InteractiveServer
+
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+
+@inject ILibraryDataService DataService
+
+<PageTitle>Выдача книг</PageTitle>
+
+<div class="loans-page">
+
+    <div class="loans-heading">
+        <div>
+            <div class="page-eyebrow">УПРАВЛЕНИЕ БИБЛИОТЕКОЙ</div>
+            <h1>Выдача книг</h1>
+            <p>Оформление выдачи, возврата и история операций</p>
+        </div>
+    </div>
+
+    <div class="issue-panel">
+        <div class="panel-heading">
+            <div class="panel-icon">
+                <i class="bi bi-journal-plus"></i>
+            </div>
+            <div>
+                <h2>Оформить выдачу</h2>
+                <p>Заполните данные для выдачи книги читателю</p>
+            </div>
+        </div>
+
+        <div class="issue-form">
+            <div class="form-field">
+                <label>Читатель</label>
+                <select class="form-select" @bind="selectedUserId">
+                    <option value="0">Выберите читателя</option>
+                    @foreach (var reader in readers)
+                    {
+                        <option value="@reader.Id">
+                            @reader.LastName @reader.FirstName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Книга</label>
+                <select class="form-select" @bind="selectedCopyId">
+                    <option value="0">Выберите экземпляр</option>
+                    @foreach (var copy in availableCopies)
+                    {
+                        <option value="@copy.Id">
+                            @copy.Book?.Title — @copy.InventoryNumber
+                        </option>
+                    }
+                </select>
+                @if (!availableCopies.Any())
+                {
+                    <span class="field-hint">Нет доступных экземпляров книг</span>
+                }
+            </div>
+
+            <div class="form-field">
+                <label>Дата возврата</label>
+                <input type="date"
+                       class="form-control"
+                       @bind="dueDate"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="issue-submit">
+                <button class="issue-btn"
+                        @onclick="IssueBook"
+                        disabled="@(selectedUserId == 0 || selectedCopyId == 0 || dueDate.Date < DateTime.Today)">
+                    <i class="bi bi-book"></i>
+                    Выдать книгу
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-heading">
+        <div>
+            <h2>История выдач</h2>
+            <p>Все операции выдачи и возврата книг</p>
+        </div>
+
+        <div class="history-count">
+            <i class="bi bi-clock-history"></i>
+            Записей: @loans.Count
+        </div>
+    </div>
+
+    @if (!loans.Any())
+    {
+        <div class="loans-empty">
+            <i class="bi bi-journal-text"></i>
+            <h3>История пока пуста</h3>
+            <p>Здесь будут отображаться оформленные выдачи книг.</p>
+        </div>
+    }
+    else
+    {
+        <div class="loans-table-wrapper">
+            <table class="loans-table">
+                <thead>
+                    <tr>
+                        <th>Читатель</th>
+                        <th>Книга</th>
+                        <th>Дата выдачи</th>
+                        <th>Срок возврата</th>
+                        <th>Статус</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var loan in loans.OrderByDescending(l => l.IssueDate))
+                    {
+                        <tr>
+                            <td>
+                                <div class="loan-reader">
+                                    <div class="reader-small-icon">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <span>
+                                        @loan.User?.LastName @loan.User?.FirstName
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td class="loan-book">
+                                @loan.BookCopy?.Book?.Title
+                            </td>
+
+                            <td>@loan.IssueDate.ToString("dd.MM.yyyy")</td>
+
+                            <td>@loan.DueDate.ToString("dd.MM.yyyy")</td>
+
+                            <td>
+                                @if (loan.ReturnDate != null)
+                                {
+                                    <span class="loan-status returned">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Возвращена
+                                    </span>
+                                }
+                                else if (loan.IsOverdue)
+                                {
+                                    <span class="loan-status overdue">
+                                        <i class="bi bi-exclamation-circle-fill"></i>
+                                        Просрочена
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="loan-status active">
+                                        <i class="bi bi-bookmark-fill"></i>
+                                        На руках
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (loan.ReturnDate == null)
+                                {
+                                    <button class="return-btn"
+                                            @onclick="() => ReturnBook(loan.Id)">
+                                        <i class="bi bi-arrow-return-left"></i>
+                                        Принять возврат
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="no-action">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<User> readers = new();
+    private List<BookCopy> availableCopies = new();
+    private List<Loan> loans = new();
+
+    private int selectedUserId;
+    private int selectedCopyId;
+    private DateTime dueDate = DateTime.Today.AddDays(14);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        readers = await DataService.GetUsersAsync();
+        availableCopies = await DataService.GetAvailableCopiesAsync();
+        loans = await DataService.GetLoansAsync();
+    }
+
+    private async Task IssueBook()
+    {
+        if (selectedUserId == 0 || selectedCopyId == 0)
+            return;
+
+        if (dueDate.Date < DateTime.Today)
+            return;
+
+        await DataService.IssueBookAsync(
+            selectedUserId,
+            selectedCopyId,
+            dueDate);
+
+        selectedUserId = 0;
+        selectedCopyId = 0;
+        dueDate = DateTime.Today.AddDays(14);
+
+        await LoadData();
+    }
+
+    private async Task ReturnBook(int loanId)
+    {
+        await DataService.ReturnBookAsync(loanId);
+        await LoadData();
+    }
+}

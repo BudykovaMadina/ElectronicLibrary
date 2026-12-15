@@ -1,0 +1,126 @@
+﻿@page "/debts"
+@rendermode InteractiveServer
+
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+
+@inject ILibraryDataService DataService
+
+<PageTitle>Задолженности</PageTitle>
+
+<div class="debts-page">
+
+    <div class="debts-heading">
+        <div>
+            <div class="page-eyebrow">КОНТРОЛЬ ВОЗВРАТА КНИГ</div>
+            <h1>Задолженности</h1>
+            <p>Просроченные выдачи и информация о читателях</p>
+        </div>
+    </div>
+
+    <div class="debts-summary">
+        <div class="debts-summary-icon">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+
+        <div>
+            <span>Просроченных выдач</span>
+            <strong>@overdueLoans.Count</strong>
+            <small>
+                @(overdueLoans.Count == 0
+                                ? "Все книги возвращены вовремя"
+                                : "Требуют внимания")
+            </small>
+        </div>
+    </div>
+
+    @if (!overdueLoans.Any())
+    {
+        <div class="debts-empty">
+            <div class="success-icon">
+                <i class="bi bi-check-lg"></i>
+            </div>
+            <h3>Задолженностей нет!</h3>
+            <p>На данный момент все книги возвращены в срок.</p>
+        </div>
+    }
+    else
+    {
+        <div class="debts-section-heading">
+            <div>
+                <h2>Список просрочек</h2>
+                <p>Книги, которые читатели ещё не вернули</p>
+            </div>
+        </div>
+
+        <div class="debts-table-wrapper">
+            <table class="debts-table">
+                <thead>
+                    <tr>
+                        <th>Читатель</th>
+                        <th>Email</th>
+                        <th>Книга</th>
+                        <th>Дата выдачи</th>
+                        <th>Срок возврата</th>
+                        <th>Просрочка</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var loan in overdueLoans)
+                    {
+                        var daysOverdue = (DateTime.Today - loan.DueDate.Date).Days;
+
+                        <tr>
+                            <td>
+                                <div class="debt-reader">
+                                    <div class="debt-reader-icon">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <span>
+                                        @loan.User?.LastName @loan.User?.FirstName
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td class="debt-email">
+                                @loan.User?.Email
+                            </td>
+
+                            <td class="debt-book">
+                                @loan.BookCopy?.Book?.Title
+                            </td>
+
+                            <td>@loan.IssueDate.ToString("dd.MM.yyyy")</td>
+
+                            <td class="debt-date">
+                                @loan.DueDate.ToString("dd.MM.yyyy")
+                            </td>
+
+                            <td>
+                                <span class="overdue-days">
+                                    <i class="bi bi-clock-history"></i>
+                                    @daysOverdue дн.
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Loan> overdueLoans = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var loans = await DataService.GetLoansAsync();
+
+        overdueLoans = loans
+            .Where(l => l.ReturnDate == null && l.IsOverdue)
+            .OrderBy(l => l.DueDate)
+            .ToList();
+    }
+}

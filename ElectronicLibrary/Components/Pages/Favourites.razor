@@ -1,0 +1,151 @@
+﻿@page "/favourites"
+@rendermode InteractiveServer
+
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+
+@inject ILibraryDataService DataService
+
+<PageTitle>Избранное</PageTitle>
+
+<div class="favourites-page">
+
+    <div class="favourites-heading">
+        <div>
+            <div class="page-eyebrow">ВАША ЛИЧНАЯ КОЛЛЕКЦИЯ</div>
+            <h1>Избранное</h1>
+            <p>Книги, которые читатели сохранили для себя</p>
+        </div>
+
+        <div class="favourites-heading-icon">
+            <i class="bi bi-heart-fill"></i>
+        </div>
+    </div>
+
+    <div class="reader-filter">
+        <div class="filter-icon">
+            <i class="bi bi-person"></i>
+        </div>
+
+        <div class="filter-content">
+            <label>Выберите читателя</label>
+            <select class="form-select"
+                    @bind="selectedUserId"
+                    @bind:after="LoadFavorites">
+                <option value="0">Выберите читателя</option>
+                @foreach (var reader in readers)
+                {
+                    <option value="@reader.Id">
+                        @reader.LastName @reader.FirstName
+                    </option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (selectedUserId == 0)
+    {
+        <div class="favourites-empty">
+            <i class="bi bi-bookmark-heart"></i>
+            <h3>Выберите читателя</h3>
+            <p>После выбора здесь появятся его избранные книги.</p>
+        </div>
+    }
+    else if (!favorites.Any())
+    {
+        <div class="favourites-empty">
+            <i class="bi bi-heart"></i>
+            <h3>Пока нет избранных книг</h3>
+            <p>Читатель ещё не добавил книги в избранное.</p>
+        </div>
+    }
+    else
+    {
+        <div class="favourites-info">
+            <span>
+                <i class="bi bi-heart-fill"></i>
+                Избранных книг: <strong>@favorites.Count</strong>
+            </span>
+        </div>
+
+        <div class="favourites-grid">
+            @foreach (var favorite in favorites)
+            {
+                <div class="favorite-card">
+                    <div class="favorite-card-top">
+                        <div class="favorite-book-icon">
+                            <i class="bi bi-book-half"></i>
+                        </div>
+
+                        <span class="favorite-heart">
+                            <i class="bi bi-heart-fill"></i>
+                        </span>
+                    </div>
+
+                    <div class="favorite-card-content">
+                        <h3>@favorite.Book?.Title</h3>
+
+                        <div class="favorite-detail">
+                            <i class="bi bi-person"></i>
+                            <span>
+                                @string.Join(", ",
+                                favorite.Book?.BookAuthors
+                                .Select(ba => ba.Author?.LastName)
+                                ?? Enumerable.Empty<string?>())
+                    </span>
+                </div>
+
+                <div class="favorite-detail">
+                    <i class="bi bi-tag"></i>
+                    <span>
+                        @(favorite.Book?.Genre?.Name ?? "Жанр не указан")
+                    </span>
+                </div>
+
+                <div class="favorite-date">
+                    <i class="bi bi-calendar3"></i>
+                    Добавлена: @favorite.AddedDate.ToString("dd.MM.yyyy")
+                </div>
+            </div>
+
+            <div class="favorite-actions">
+                <button class="remove-favorite-btn"
+                        @onclick="() => RemoveFavorite(favorite.BookId)">
+                    <i class="bi bi-trash"></i>
+                    Удалить из избранного
+                </button>
+            </div>
+        </div>
+                }
+        </div>
+    }
+</div>
+
+@code {
+    private List<User> readers = new();
+    private List<Favourite> favorites = new();
+
+    private int selectedUserId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        readers = await DataService.GetUsersAsync();
+    }
+
+    private async Task LoadFavorites()
+    {
+        if (selectedUserId == 0)
+        {
+            favorites.Clear();
+            return;
+        }
+
+        favorites = await DataService.GetFavoritesAsync(selectedUserId);
+    }
+
+    private async Task RemoveFavorite(int bookId)
+    {
+        await DataService.RemoveFavoriteAsync(selectedUserId, bookId);
+        await LoadFavorites();
+    }
+}

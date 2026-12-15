@@ -1,0 +1,93 @@
+﻿@page "/readers/add"
+@rendermode InteractiveServer
+
+@using ElectronicLibrary.Models
+@using ElectronicLibrary.Data.Interfaces
+@using System.ComponentModel.DataAnnotations
+
+@inject ILibraryDataService DataService
+@inject NavigationManager Navigation
+
+<PageTitle>Регистрация читателя</PageTitle>
+
+<div class="container mt-4">
+    <h1>Регистрация читателя</h1>
+    <p class="text-muted">Заполните данные нового читателя</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <EditForm Model="form" OnValidSubmit="SaveReader">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label class="form-label">Имя</label>
+                    <InputText class="form-control"
+                               @bind-Value="form.FirstName" />
+                    <ValidationMessage For="@(() => form.FirstName)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Фамилия</label>
+                    <InputText class="form-control"
+                               @bind-Value="form.LastName" />
+                    <ValidationMessage For="@(() => form.LastName)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <InputText class="form-control"
+                               @bind-Value="form.Email" />
+                    <ValidationMessage For="@(() => form.Email)" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Зарегистрировать
+                </button>
+
+                <button type="button"
+                        class="btn btn-secondary ms-2"
+                        @onclick="GoBack">
+                    Назад
+                </button>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ReaderForm form = new();
+
+    private async Task SaveReader()
+    {
+        var reader = new User
+        {
+            FirstName = form.FirstName,
+            LastName = form.LastName,
+            Email = form.Email,
+            RegistrationDate = DateTime.Now
+        };
+
+        await DataService.SaveUserAsync(reader);
+
+        Navigation.NavigateTo("/readers");
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/readers");
+    }
+
+    public class ReaderForm
+    {
+        [Required(ErrorMessage = "Введите имя")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Введите фамилию")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Введите email")]
+        [EmailAddress(ErrorMessage = "Введите корректный email")]
+        public string Email { get; set; } = string.Empty;
+    }
+}

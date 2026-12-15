@@ -1,0 +1,284 @@
+﻿
+.favourites-page {
+    padding: 28px 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+    color: #26384A;
+}
+
+.favourites-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+    .favourites-heading h1 {
+        font-size: 30px;
+        font-weight: 700;
+        margin: 6px 0;
+        color: #26384A;
+    }
+
+    .favourites-heading p {
+        color: #8493A2;
+        margin: 0;
+    }
+
+.page-eyebrow {
+    color: #729BB8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.favourites-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: #FFF0F2;
+    color: #D65B72;
+    font-size: 23px;
+}
+
+/* Выбор читателя */
+
+.reader-filter {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    margin-bottom: 28px;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(40, 65, 85, 0.04);
+}
+
+.filter-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #EAF3F8;
+    color: #477FA5;
+    font-size: 20px;
+}
+
+.filter-content {
+    flex: 1;
+    min-width: 0;
+}
+
+    .filter-content label {
+        display: block;
+        margin-bottom: 7px;
+        color: #536B7D;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .filter-content .form-select {
+        max-width: 450px;
+        min-height: 42px;
+        border: 1px solid #DCE5EB;
+        border-radius: 8px;
+        color: #40586A;
+        font-size: 14px;
+        box-shadow: none;
+    }
+
+        .filter-content .form-select:focus {
+            border-color: #8BB3CC;
+            box-shadow: 0 0 0 3px rgba(71, 127, 165, 0.1);
+        }
+
+/* Список книг */
+
+.favourites-info {
+    margin-bottom: 20px;
+    color: #8293A2;
+    font-size: 14px;
+}
+
+    .favourites-info i {
+        margin-right: 7px;
+        color: #D65B72;
+    }
+
+    .favourites-info strong {
+        color: #405B70;
+    }
+
+.favourites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+}
+
+.favorite-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 22px;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(40, 65, 85, 0.04);
+    transition: 0.2s ease;
+}
+
+    .favorite-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 20px rgba(40, 65, 85, 0.09);
+    }
+
+.favorite-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.favorite-book-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #EAF3F8;
+    color: #477FA5;
+    font-size: 23px;
+}
+
+.favorite-heart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #FFF0F2;
+    color: #D65B72;
+}
+
+.favorite-card-content {
+    flex: 1;
+}
+
+    .favorite-card-content h3 {
+        margin: 0 0 16px;
+        color: #30485B;
+        font-size: 19px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+.favorite-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 11px;
+    color: #82909D;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+    .favorite-detail i {
+        color: #729BB8;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+.favorite-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid #EDF1F4;
+    color: #9AA7B1;
+    font-size: 12px;
+}
+
+    .favorite-date i {
+        color: #729BB8;
+    }
+
+/* Кнопка удаления */
+
+.favorite-actions {
+    margin-top: 15px;
+}
+
+.remove-favorite-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #F3D0D0;
+    border-radius: 8px;
+    background: #FFF0F0;
+    color: #D9534F;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .remove-favorite-btn:hover {
+        background: #FCE0E0;
+    }
+
+/* Пустое состояние */
+
+.favourites-empty {
+    padding: 60px 20px;
+    text-align: center;
+    background: white;
+    border: 1px solid #E8EEF2;
+    border-radius: 14px;
+    color: #8493A2;
+}
+
+    .favourites-empty > i {
+        font-size: 42px;
+        color: #8BAFC5;
+    }
+
+    .favourites-empty h3 {
+        margin: 15px 0 8px;
+        color: #405B70;
+    }
+
+    .favourites-empty p {
+        margin: 0;
+    }
+
+@media (max-width: 700px) {
+    .favourites-page {
+        padding: 20px 14px;
+    }
+
+    .favourites-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reader-filter {
+        align-items: flex-start;
+    }
+
+    .favourites-heading-icon {
+        width: 44px;
+        height: 44px;
+    }
+}
